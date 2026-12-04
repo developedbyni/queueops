@@ -114,6 +114,19 @@ def render_html_report(data: dict[str, Any]) -> str:
         for o in cc["outliers"]
     ) or '<tr><td colspan="5" class="muted">No points outside 3-sigma control limits.</td></tr>'
 
+    agent_rows = "\n".join(
+        f"""<tr>
+            <td class="mono">{html.escape(str(a['agent_handle']))}</td>
+            <td>{html.escape(str(a['agent_team']))}</td>
+            <td>{a['tickets']}</td>
+            <td class="mono">{a['avg_cycle_mins']}m</td>
+            <td>{a['breaches']}</td>
+            <td>{a['reopens']}</td>
+            <td>{a['escalations']}</td>
+        </tr>"""
+        for a in data.get("agents", [])
+    )
+
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -242,6 +255,16 @@ def render_html_report(data: dict[str, Any]) -> str:
           <tr><th>queue</th><th>tickets</th><th>first reply</th><th>avg cycle</th><th>sla</th><th>breach</th><th>fpy</th></tr>
         </thead>
         <tbody>{queue_rows}</tbody>
+      </table>
+    </section>
+
+    <section class="card" style="margin-bottom: 20px;">
+      <h2>agent workload</h2>
+      <table>
+        <thead>
+          <tr><th>agent</th><th>team</th><th>tickets</th><th>avg cycle</th><th>breaches</th><th>reopens</th><th>escalations</th></tr>
+        </thead>
+        <tbody>{agent_rows}</tbody>
       </table>
     </section>
 
