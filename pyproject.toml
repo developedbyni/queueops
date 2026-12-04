@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "queueops"
+version = "0.1.0"
+description = "SQLite and Python toolkit for ticketing SLA analytics, bottleneck detection, and Six Sigma process metrics."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+queueops = "queueops.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["queueops*"]
