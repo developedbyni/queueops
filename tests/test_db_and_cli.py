@@ -29,6 +29,8 @@ class TestDatabaseAndCli(unittest.TestCase):
             html_content = out_html.read_text(encoding="utf-8")
             self.assertIn("I-MR control chart", html_content)
             self.assertIn("TK-1016", html_content)
+            self.assertIn("agent workload", html_content)
+            self.assertIn("payments", html_content)
 
     def test_cli_demo_command(self):
         with tempfile.TemporaryDirectory() as tmp:
