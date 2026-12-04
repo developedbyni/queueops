@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from queueops.db import import_csv, init_db, run_analysis
-from queueops.report import format_terminal_report, write_html_report
+from queueops.report import format_terminal_report, write_html_report, write_queue_csv
 from queueops.server import serve_dashboard
 
 DEFAULT_SAMPLE_CSV = Path(__file__).resolve().parent.parent / "data" / "sample_tickets.csv"
@@ -32,6 +32,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_report = sub.add_parser("report", help="Generate a standalone HTML dashboard")
     p_report.add_argument("--db", default="queueops.db", help="Path to SQLite file")
     p_report.add_argument("--out", default="report.html", help="Output HTML file")
+
+    p_export = sub.add_parser("export", help="Export queue SLA summary table to CSV")
+    p_export.add_argument("--db", default="queueops.db", help="Path to SQLite file")
+    p_export.add_argument("--out", default="queue_summary.csv", help="Output CSV file")
 
     p_serve = sub.add_parser("serve", help="Run a local dashboard server")
     p_serve.add_argument("--db", default="queueops.db", help="Path to SQLite file")
@@ -70,6 +74,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "report":
         result = run_analysis(args.db)
         out = write_html_report(result, args.out)
+        print(f"wrote {out}")
+        return 0
+
+    if args.command == "export":
+        result = run_analysis(args.db)
+        out = write_queue_csv(result, args.out)
         print(f"wrote {out}")
         return 0
 

@@ -41,6 +41,13 @@ class TestDatabaseAndCli(unittest.TestCase):
             self.assertTrue(db_path.exists())
             self.assertTrue(html_path.exists())
 
+            csv_path = Path(tmp) / "summary.csv"
+            rc_export = main(["export", "--db", str(db_path), "--out", str(csv_path)])
+            self.assertEqual(rc_export, 0)
+            csv_text = csv_path.read_text(encoding="utf-8")
+            self.assertIn("queue_name,sla_target_mins", csv_text)
+            self.assertIn("billing", csv_text)
+
 
 if __name__ == "__main__":
     unittest.main()

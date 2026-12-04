@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import html
 import json
 from pathlib import Path
@@ -313,4 +314,24 @@ def render_html_report(data: dict[str, Any]) -> str:
 def write_html_report(data: dict[str, Any], out_path: str | Path) -> Path:
     dest = Path(out_path)
     dest.write_text(render_html_report(data), encoding="utf-8")
+    return dest
+
+
+def write_queue_csv(data: dict[str, Any], out_path: str | Path) -> Path:
+    dest = Path(out_path)
+    fieldnames = [
+        "queue_name",
+        "sla_target_mins",
+        "tickets",
+        "avg_first_response",
+        "avg_cycle_mins",
+        "breaches",
+        "breach_pct",
+        "fpy_pct",
+    ]
+    with open(dest, mode="w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fieldnames)
+        writer.writeheader()
+        for row in data.get("queues", []):
+            writer.writerow({k: row[k] for k in fieldnames})
     return dest

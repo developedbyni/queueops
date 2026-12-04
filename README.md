@@ -28,6 +28,7 @@ Or step by step with your own CSV:
 python -m queueops import data/sample_tickets.csv --db ops.db
 python -m queueops analyze --db ops.db
 python -m queueops report --db ops.db --out report.html
+python -m queueops export --db ops.db --out queue_summary.csv
 ```
 
 To view it in a browser with a live `/api/metrics` endpoint:
