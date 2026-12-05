@@ -60,7 +60,7 @@ def format_terminal_report(data: dict[str, Any]) -> str:
 
 
 def render_html_report(data: dict[str, Any]) -> str:
-    payload = json.dumps(data)
+    payload = json.dumps(data).replace("</", "<\\/")
     if data.get("empty"):
         return "<!doctype html><html><body><p>No tickets found.</p></body></html>"
 
@@ -72,12 +72,12 @@ def render_html_report(data: dict[str, Any]) -> str:
     queue_rows = "\n".join(
         f"""<tr>
             <td>{html.escape(str(q['queue_name']))}</td>
-            <td>{q['tickets']}</td>
-            <td>{q['avg_first_response']}m</td>
-            <td>{q['avg_cycle_mins']}m</td>
-            <td>{q['sla_target_mins']}m</td>
-            <td>{q['breach_pct']}%</td>
-            <td>{q['fpy_pct']}%</td>
+            <td class="mono">{q['tickets']}</td>
+            <td class="mono">{q['avg_first_response']}m</td>
+            <td class="mono">{q['avg_cycle_mins']}m</td>
+            <td class="mono">{q['sla_target_mins']}m</td>
+            <td class="mono">{q['breach_pct']}%</td>
+            <td class="mono">{q['fpy_pct']}%</td>
         </tr>"""
         for q in data["queues"]
     )
@@ -109,7 +109,7 @@ def render_html_report(data: dict[str, Any]) -> str:
             <td class="mono">{html.escape(str(o['ticket_id']))}</td>
             <td>{html.escape(str(o['queue']))}</td>
             <td>{html.escape(str(o['category']))}</td>
-            <td class="mono">{o['cycle_mins']}m</td>
+            <td class="mono warn">{o['cycle_mins']}m</td>
             <td class="mono">{o['sla_target_mins']}m</td>
         </tr>"""
         for o in cc["outliers"]
@@ -119,11 +119,11 @@ def render_html_report(data: dict[str, Any]) -> str:
         f"""<tr>
             <td class="mono">{html.escape(str(a['agent_handle']))}</td>
             <td>{html.escape(str(a['agent_team']))}</td>
-            <td>{a['tickets']}</td>
+            <td class="mono">{a['tickets']}</td>
             <td class="mono">{a['avg_cycle_mins']}m</td>
-            <td>{a['breaches']}</td>
-            <td>{a['reopens']}</td>
-            <td>{a['escalations']}</td>
+            <td class="mono">{a['breaches']}</td>
+            <td class="mono">{a['reopens']}</td>
+            <td class="mono">{a['escalations']}</td>
         </tr>"""
         for a in data.get("agents", [])
     )
@@ -136,68 +136,91 @@ def render_html_report(data: dict[str, Any]) -> str:
   <title>queueops report</title>
   <style>
     :root {{
-      --bg: #121316;
-      --surface: #181a1f;
-      --border: #262a33;
-      --text: #ece9e2;
-      --muted: #8f95a3;
-      --accent: #a6b99c;
-      --accent2: #9ba9c9;
-      --warn: #d89a8e;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0f766e;
+      --accent2: #2563eb;
+      --warn: #b91c1c;
     }}
     * {{ box-sizing: border-box; }}
     body {{
       margin: 0;
-      padding: 32px 20px 64px;
+      padding: 28px 20px 56px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "tnum" 1;
       line-height: 1.5;
     }}
-    .wrap {{ max-width: 1040px; margin: 0 auto; }}
+    .wrap {{ max-width: 1020px; margin: 0 auto; }}
     header {{
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 16px;
-      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--text);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
     }}
-    h1 {{ margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }}
+    h1 {{ margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }}
     .sub {{ color: var(--muted); font-size: 13px; }}
     .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }}
+    .warn {{ color: var(--warn); font-weight: 600; }}
     .grid {{
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }}
     .card {{
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
+      border-radius: 8px;
+      padding: 15px 18px;
     }}
-    .label {{ color: var(--muted); font-size: 12px; text-transform: lowercase; }}
-    .val {{ font-size: 26px; font-weight: 600; margin-top: 6px; letter-spacing: -0.02em; }}
-    .note {{ color: var(--muted); font-size: 12px; margin-top: 4px; }}
+    .label {{
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }}
+    .val {{ font-size: 25px; font-weight: 700; margin-top: 5px; letter-spacing: -0.02em; }}
+    .note {{ color: var(--muted); font-size: 12px; margin-top: 3px; }}
     .two-col {{
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }}
-    h2 {{ margin: 0 0 14px; font-size: 15px; font-weight: 600; color: var(--text); }}
-    .bar-row {{ margin-bottom: 12px; }}
-    .bar-meta {{ display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }}
-    .bar-track {{ height: 7px; background: #22252d; border-radius: 99px; overflow: hidden; }}
-    .bar-fill {{ height: 100%; background: var(--accent); border-radius: 99px; }}
+    h2 {{ margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--text); }}
+    .bar-row {{ margin-bottom: 11px; }}
+    .bar-meta {{ display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }}
+    .bar-track {{ height: 7px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }}
+    .bar-fill {{ height: 100%; background: var(--accent); border-radius: 4px; }}
     .bar-fill.alt {{ background: var(--accent2); }}
     table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-    th, td {{ text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }}
-    th {{ color: var(--muted); font-weight: 500; font-size: 12px; }}
+    th, td {{ text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }}
+    th {{
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom-color: var(--border-strong);
+    }}
+    tbody tr:last-child td {{ border-bottom: none; }}
     .muted {{ color: var(--muted); }}
     svg {{ width: 100%; height: 190px; display: block; }}
+    @media print {{
+      body {{ background: #ffffff; padding: 0; }}
+      .card {{ break-inside: avoid; border-color: #cbd5e1; }}
+    }}
   </style>
 </head>
 <body>
@@ -205,75 +228,75 @@ def render_html_report(data: dict[str, Any]) -> str:
     <header>
       <div>
         <h1>queueops</h1>
-        <div class="sub">ticketing sla, bottleneck &amp; six sigma process report</div>
+        <div class="sub">Ticketing SLA, bottleneck, and Six Sigma process report</div>
       </div>
-      <div class="sub mono">{data['ticket_count']} tickets / {data['span_hours']}h window</div>
+      <div class="sub mono">{data['ticket_count']} tickets · {data['span_hours']}h window</div>
     </header>
 
     <section class="grid">
       <div class="card">
-        <div class="label">sla compliance</div>
+        <div class="label">SLA compliance</div>
         <div class="val">{data['sla_compliance_pct']}%</div>
         <div class="note">{data['sla_breaches']} breaches</div>
       </div>
       <div class="card">
-        <div class="label">six sigma level</div>
+        <div class="label">Six Sigma level</div>
         <div class="val">{ss['sigma_level']}σ</div>
-        <div class="note">{ss['dpmo']} dpmo / {ss['yield_pct']}% yield</div>
+        <div class="note">{ss['dpmo']} DPMO · {ss['yield_pct']}% yield</div>
       </div>
       <div class="card">
-        <div class="label">avg cycle time</div>
+        <div class="label">Avg cycle time</div>
         <div class="val">{ct['mean']}m</div>
-        <div class="note">median {ct['median']}m / p90 {ct['p90']}m</div>
+        <div class="note">Median {ct['median']}m · p90 {ct['p90']}m</div>
       </div>
       <div class="card">
-        <div class="label">first-pass yield</div>
+        <div class="label">First-pass yield</div>
         <div class="val">{data['first_pass_yield_pct']}%</div>
-        <div class="note">wip {data['littles_law_wip']} (little's law)</div>
+        <div class="note">WIP {data['littles_law_wip']} (Little's Law)</div>
       </div>
     </section>
 
-    <section class="card" style="margin-bottom: 20px;">
-      <h2>cycle time I-MR control chart (CL {cc['center_line']}m, UCL {cc['ucl']}m)</h2>
+    <section class="card" style="margin-bottom: 18px;">
+      <h2>Cycle time I-MR control chart (CL {cc['center_line']}m, UCL {cc['ucl']}m)</h2>
       <svg id="chart" viewBox="0 0 960 190" preserveAspectRatio="none"></svg>
     </section>
 
     <section class="two-col">
       <div class="card">
-        <h2>stage bottlenecks (top: {html.escape(str(bn['stage']))})</h2>
+        <h2>Stage bottlenecks (top: {html.escape(str(bn['stage']))})</h2>
         {stage_rows}
       </div>
       <div class="card">
-        <h2>defect pareto by category</h2>
+        <h2>Defect Pareto by category</h2>
         {pareto_rows}
       </div>
     </section>
 
-    <section class="card" style="margin-bottom: 20px;">
-      <h2>queue performance</h2>
+    <section class="card" style="margin-bottom: 18px;">
+      <h2>Queue performance</h2>
       <table>
         <thead>
-          <tr><th>queue</th><th>tickets</th><th>first reply</th><th>avg cycle</th><th>sla</th><th>breach</th><th>fpy</th></tr>
+          <tr><th>Queue</th><th>Tickets</th><th>First reply</th><th>Avg cycle</th><th>SLA</th><th>Breach</th><th>FPY</th></tr>
         </thead>
         <tbody>{queue_rows}</tbody>
       </table>
     </section>
 
-    <section class="card" style="margin-bottom: 20px;">
-      <h2>agent workload</h2>
+    <section class="card" style="margin-bottom: 18px;">
+      <h2>Agent workload</h2>
       <table>
         <thead>
-          <tr><th>agent</th><th>team</th><th>tickets</th><th>avg cycle</th><th>breaches</th><th>reopens</th><th>escalations</th></tr>
+          <tr><th>Agent</th><th>Team</th><th>Tickets</th><th>Avg cycle</th><th>Breaches</th><th>Reopens</th><th>Escalations</th></tr>
         </thead>
         <tbody>{agent_rows}</tbody>
       </table>
     </section>
 
     <section class="card">
-      <h2>out-of-control spikes (&gt; {cc['ucl']}m UCL)</h2>
+      <h2>Out-of-control spikes (&gt; {cc['ucl']}m UCL)</h2>
       <table>
         <thead>
-          <tr><th>ticket</th><th>queue</th><th>category</th><th>cycle</th><th>sla</th></tr>
+          <tr><th>Ticket</th><th>Queue</th><th>Category</th><th>Cycle</th><th>SLA</th></tr>
         </thead>
         <tbody>{outlier_rows}</tbody>
       </table>
@@ -297,13 +320,13 @@ def render_html_report(data: dict[str, Any]) -> str:
     const poly = pts.map((p, i) => `${{x(i).toFixed(1)}},${{y(p.cycle_mins).toFixed(1)}}`).join(' ');
     const dots = pts.map((p, i) => {{
       const isOut = p.cycle_mins > ucl;
-      return `<circle cx="${{x(i).toFixed(1)}}" cy="${{y(p.cycle_mins).toFixed(1)}}" r="${{isOut ? 4 : 2.3}}" fill="${{isOut ? '#d89a8e' : '#a6b99c'}}" />`;
+      return `<circle cx="${{x(i).toFixed(1)}}" cy="${{y(p.cycle_mins).toFixed(1)}}" r="${{isOut ? 4 : 2.5}}" fill="${{isOut ? '#b91c1c' : '#0f766e'}}" />`;
     }}).join('');
 
     svg.innerHTML =
-      line(ucl, '#d89a8e', '4 4') +
-      line(cl, '#9ba9c9', '2 4') +
-      `<polyline fill="none" stroke="#9ba9c9" stroke-width="1.6" points="${{poly}}" />` +
+      line(ucl, '#b91c1c', '4 4') +
+      line(cl, '#64748b', '2 4') +
+      `<polyline fill="none" stroke="#2563eb" stroke-width="1.6" points="${{poly}}" />` +
       dots;
   </script>
 </body>

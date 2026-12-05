@@ -4,7 +4,7 @@ from pathlib import Path
 
 from queueops.cli import DEFAULT_SAMPLE_CSV, main
 from queueops.db import import_csv, run_analysis
-from queueops.report import format_terminal_report, write_html_report
+from queueops.report import format_terminal_report, render_html_report, write_html_report
 
 
 class TestDatabaseAndCli(unittest.TestCase):
@@ -29,8 +29,24 @@ class TestDatabaseAndCli(unittest.TestCase):
             html_content = out_html.read_text(encoding="utf-8")
             self.assertIn("I-MR control chart", html_content)
             self.assertIn("TK-1016", html_content)
-            self.assertIn("agent workload", html_content)
+            self.assertIn("Agent workload", html_content)
             self.assertIn("payments", html_content)
+
+    def test_html_report_escapes_script_tags_in_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "xss.csv"
+            csv_path.write_text(
+                "ticket_id,queue,sla_target_mins,agent,team,category,priority,created_at,"
+                "first_response_mins,triage_mins,investigation_mins,resolution_mins,reopened,escalated\n"
+                "TK-999,support,30,alex,core,</script><script>alert(1)</script>,high,"
+                "2026-11-28T10:00:00,2.0,3.0,5.0,2.0,0,0\n",
+                encoding="utf-8",
+            )
+            db_path = Path(tmp) / "xss.db"
+            import_csv(db_path, csv_path)
+            html_content = render_html_report(run_analysis(db_path))
+            self.assertNotIn("</script><script>alert(1)</script>", html_content)
+            self.assertIn("<\\/script>", html_content)
 
     def test_cli_demo_command(self):
         with tempfile.TemporaryDirectory() as tmp:
